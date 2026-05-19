@@ -20,9 +20,12 @@ st.set_page_config(
 
 # HEADER
 st.title("📈 AI Trade Analyzer")
+
 st.write(
     "Lade ein Chart-Bild hoch. "
-    "Die AI analysiert Marktstruktur, Long/Short, CRV und Wahrscheinlichkeit."
+    "Die AI analysiert Marktstruktur, "
+    "Long/Short, CRV, Liquidity, Smart Money "
+    "und die Wahrscheinlichkeit deines Setups."
 )
 
 # FILE UPLOAD
@@ -39,7 +42,14 @@ symbol = st.text_input(
 
 timeframe = st.selectbox(
     "Timeframe",
-    ["1m", "5m", "15m", "1h", "4h", "1D"]
+    [
+        "1m",
+        "5m",
+        "15m",
+        "1h",
+        "4h",
+        "1D"
+    ]
 )
 
 strategy = st.selectbox(
@@ -56,7 +66,11 @@ strategy = st.selectbox(
 
 risk = st.selectbox(
     "Risiko-Level",
-    ["Konservativ", "Normal", "Aggressiv"]
+    [
+        "Konservativ",
+        "Normal",
+        "Aggressiv"
+    ]
 )
 
 # IMAGE PREVIEW
@@ -74,7 +88,8 @@ if st.button("Trade analysieren"):
         st.warning("Bitte zuerst ein Chart hochladen.")
 
     else:
-        # BILD KONVERTIEREN
+
+        # IMAGE KONVERTIEREN
         image_bytes = uploaded_file.getvalue()
 
         base64_image = base64.b64encode(
@@ -85,7 +100,8 @@ if st.button("Trade analysieren"):
 
         # AI PROMPT
         prompt = f"""
-Du bist ein professioneller Price-Action-, Smart-Money- und Risk-Reward-Trading-Analyst.
+Du bist ein professioneller institutioneller
+Price-Action-, Smart-Money- und Risk-Reward-Trading-Analyst.
 
 Analysiere das hochgeladene Chart-Bild visuell.
 
@@ -96,103 +112,83 @@ Risiko-Level: {risk}
 
 Deine Hauptaufgaben:
 
-1. Erkenne, ob im Chart bereits eine LONG- oder SHORT-Position eingezeichnet ist.
-   Typisch sichtbar durch grüne Take-Profit-Zone und rote Stop-Loss-Zone.
+1. Erkenne, ob bereits eine LONG-
+oder SHORT-Position eingezeichnet ist.
 
-2. Wenn eine Position eingezeichnet ist:
-   - Erkenne, ob es LONG oder SHORT ist.
-   - Analysiere den vorhandenen Trade-Plan.
-   - Bewerte Entry, Stop Loss und Take Profit.
-   - Prüfe, ob der Entry logisch an Support, Resistance, Retest, BOS oder CHOCH liegt.
-   - Prüfe, ob der Stop Loss logisch hinter einem Hoch/Tief oder einer Zone liegt.
-   - Prüfe, ob der Take Profit realistisch erreichbar ist.
-   - Schätze das eingezeichnete Trader-CRV.
-   - Berechne zusätzlich ein realistisches AI-CRV.
-   - Vergleiche Trader-CRV und realistisches AI-CRV.
-   - Sage klar, ob der Take Profit zu optimistisch, realistisch oder zu niedrig ist.
-   - Gib eine realistische Wahrscheinlichkeit als Bereich aus.
+2. Analysiere:
+- Marktstruktur
+- Trendrichtung
+- Momentum
+- Liquidity
+- Smart Money
+- BOS
+- CHOCH
+- Retests
+- CRV
+- Wahrscheinlichkeit
+- FVG
+- Order Blocks
+- Buy Side Liquidity
+- Sell Side Liquidity
 
-3. Wenn keine Position eingezeichnet ist:
-   - Erstelle selbst eine mögliche LONG- oder SHORT-Idee.
-   - Berechne dafür ein realistisches AI-CRV.
-   - Gib Entry, Stop Loss und Take Profit als ungefähre Zonen an.
+3. Wenn ein Trade eingezeichnet ist:
+- Analysiere Entry
+- Analysiere Stop Loss
+- Analysiere Take Profit
+- Schätze Trader-CRV
+- Berechne realistisches AI-CRV
+- Vergleiche beides
 
-CRV-Regeln:
+4. Wenn kein Trade sichtbar ist:
+- Erstelle selbst ein realistisches Setup
 
-- CRV bedeutet Chancen-Risiko-Verhältnis.
-- Formel:
-  CRV = möglicher Gewinn / mögliches Risiko.
-- Beispiel:
-  Risiko 20 Punkte, Gewinn 40 Punkte = CRV 1:2.
-- Wenn Entry, Stop Loss und Take Profit sichtbar sind:
-  -> schätze das Trader-CRV aus dem Bild.
-- Wenn kein eingezeichneter Trade sichtbar ist:
-  -> berechne ein AI-CRV für deine eigene Trade-Idee.
-- Wenn der eingezeichnete TP weit entfernt liegt, aber vorher starke Widerstände oder Supports liegen:
-  -> sage, dass das realistische CRV niedriger ist.
-- Wenn Momentum und Struktur stark sind:
-  -> darf das AI-CRV höher sein.
-- Gute CRV-Zonen:
-  -> unter 1:1 = schwach
-  -> 1:1 bis 1:1.5 = mittel
-  -> 1:2 oder besser = gut
-  -> 1:3 oder besser = sehr gut, aber nur wenn realistisch erreichbar
+Trading Regeln:
 
-Trading Logik:
+- LONG wahrscheinlicher wenn:
+  - letztes Hoch gebrochen wird
+  - bullischer BOS sichtbar
+  - bullischer Retest sichtbar
+  - Momentum steigt
 
-- Analysiere Marktstruktur und Trendrichtung.
-- Erkenne:
-  - Higher Highs
-  - Lower Lows
-  - Break of Structure / BOS
-  - Change of Character / CHOCH
-  - Breakouts
-  - Retests
-  - Liquidity Sweeps
-  - Trendlinien
-  - Momentum
-  - Support & Resistance
-  - Kerzenstruktur
+- SHORT wahrscheinlicher wenn:
+  - letztes Tief gebrochen wird
+  - bearisher BOS sichtbar
+  - bearish Retest sichtbar
+  - Momentum fällt
 
-- LONG ist wahrscheinlicher, wenn das letzte Hoch gebrochen wird.
-- SHORT ist wahrscheinlicher, wenn das letzte Tief gebrochen wird.
-- Wenn das letzte Tief gebrochen wird:
-  -> bearishes Signal / möglicher SHORT.
-- Wenn das letzte Hoch gebrochen wird:
-  -> bullishes Signal / möglicher LONG.
-- Wenn ein Retest sichtbar ist:
-  -> erwähne möglichen Entry.
-- Wenn Momentum stark ist:
-  -> erhöhe Confidence.
-- Wenn Markt seitwärts läuft:
-  -> erwähne Range.
-- Wenn der Trade gegen den übergeordneten Trend läuft:
-  -> senke die Wahrscheinlichkeit.
-- Nutze KEIN TRADE nur, wenn das Bild wirklich unklar ist.
+- Wenn Markt Range zeigt:
+  -> erwähne Seitwärtsphase
 
-Wahrscheinlichkeits-Regeln:
+- Wenn Trade gegen HTF Trend läuft:
+  -> Wahrscheinlichkeit reduzieren
 
-- Gib niemals sichere Garantien.
+CRV Regeln:
+
+- Unter 1:1 = schwach
+- 1:1 bis 1:1.5 = mittel
+- 1:2 = gut
+- 1:3 = sehr gut
+- Über 1:3 nur wenn realistisch
+
+Wahrscheinlichkeits Regeln:
+
+- Keine Garantien
+- Keine 99%
 - Nutze realistische Bereiche:
-  45-55%, 50-60%, 55-65%, 60-70%, 65-75%.
-- 80% oder höher nur bei extrem klarer Struktur.
-- 99% niemals verwenden.
-- Wenn das Setup riskant ist, aber möglich:
-  -> sage z.B. 50-60%.
-- Wenn Setup gut ist:
-  -> sage z.B. 60-70%.
-- Wenn Setup sehr sauber ist:
-  -> sage z.B. 65-75%.
+  - 45-55%
+  - 50-60%
+  - 55-65%
+  - 60-70%
+  - 65-75%
 
-Wichtige Hinweise:
+Wichtig:
 
-- Keine Finanzberatung.
-- Keine Garantie.
-- Schreibe wie ein echter Trader.
-- Kurz, direkt und professionell.
-- Schreibe auf Deutsch.
-- Wenn Preiswerte nicht exakt lesbar sind, nutze ungefähre Zonen.
-- Erfinde keine exakten Preise, wenn sie nicht sichtbar sind.
+- Keine Finanzberatung
+- Schreibe wie ein echter Trader
+- Kurz, direkt und professionell
+- Schreibe auf Deutsch
+- Wenn Preise unklar sind:
+  -> nutze ungefähre Zonen
 
 Gib die Antwort exakt so aus:
 
@@ -202,14 +198,27 @@ LONG / SHORT / Keine Position erkannt
 ## Ergebnis
 LONG / SHORT / KEIN TRADE
 
-## Bewertung deines Trade-Plans
-Sehr gut / Gut / Mittel / Schwach
-
 ## Wahrscheinlichkeit
-...
+LONG Wahrscheinlichkeit: ...%
+SHORT Wahrscheinlichkeit: ...%
 
 ## Warum diese Wahrscheinlichkeit?
 ...
+
+## Overall Trade Score
+Gesamtscore von 1-10
+
+## Ampelsystem
+🟢 Starkes Setup
+🟡 Mittleres Setup
+🔴 Riskantes Setup
+
+## Einzelne Scores
+Entry Score: .../10
+Momentum Score: .../10
+Structure Score: .../10
+Liquidity Score: .../10
+CRV Score: .../10
 
 ## Marktstruktur
 Bullisch / Bärisch / Seitwärts
@@ -220,21 +229,37 @@ Bullisch / Bärisch / Seitwärts
 ## Confidence
 1-10
 
+## Liquidity & Smart Money Analyse
+Liquidity Sweep:
+Liquidity Grab:
+Buy Side Liquidity:
+Sell Side Liquidity:
+Fair Value Gap (FVG):
+Order Block:
+Retest Qualität:
+
 ## CRV Analyse
 
 Dieser Abschnitt MUSS immer ausgefüllt werden.
 
 Trader CRV:
 - Schätze das sichtbare CRV des eingezeichneten Trades.
-- Falls kein Trade sichtbar ist: Nicht erkennbar.
+- Falls kein Trade sichtbar ist:
+  Nicht erkennbar.
 
 AI Realistisches CRV:
-- Berechne ein realistisches CRV basierend auf Momentum, Marktstruktur, Resistance, Support, Volatilität und Trendstärke.
+- Berechne realistisches CRV basierend auf:
+  - Momentum
+  - Struktur
+  - Resistance
+  - Support
+  - Trendstärke
+  - Volatilität
 
 CRV Vergleich:
-- Sage klar, ob das Trader-CRV realistisch ist.
-- Sage klar, ob der TP zu weit entfernt ist.
-- Sage klar, ob eher ein kleinerer oder größerer Move realistisch ist.
+- Sage ob das Trader CRV realistisch ist
+- Sage ob TP zu weit entfernt ist
+- Sage ob eher kleinerer oder größerer Move realistisch ist
 
 Bewertung:
 Schwach / Mittel / Gut / Sehr gut
@@ -282,7 +307,7 @@ Ungültig wenn:
 Niedrig / Mittel / Hoch
 
 ## Fazit
-Kurze klare Einschätzung in 1-2 Sätzen.
+Kurze professionelle Einschätzung in 1-2 Sätzen.
 """
 
         # OPENAI REQUEST
@@ -322,5 +347,4 @@ Kurze klare Einschätzung in 1-2 Sätzen.
             file_name="trade_analyse.txt",
             mime="text/plain"
         )
-
         #streamlit run app.py
