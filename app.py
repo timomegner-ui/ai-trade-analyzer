@@ -23,9 +23,8 @@ st.title("📈 AI Trade Analyzer")
 
 st.write(
     "Lade ein Chart-Bild hoch. "
-    "Die AI analysiert Marktstruktur, "
-    "Long/Short, CRV, Liquidity, Smart Money "
-    "und die Wahrscheinlichkeit deines Setups."
+    "Die AI analysiert Marktstruktur, EMA, Long/Short, CRV, Liquidity, "
+    "Smart Money und die Wahrscheinlichkeit deines Setups."
 )
 
 # FILE UPLOAD
@@ -101,7 +100,7 @@ if st.button("Trade analysieren"):
         # AI PROMPT
         prompt = f"""
 Du bist ein professioneller institutioneller
-Price-Action-, Smart-Money- und Risk-Reward-Trading-Analyst.
+Price-Action-, Smart-Money-, EMA- und Risk-Reward-Trading-Analyst.
 
 Analysiere das hochgeladene Chart-Bild visuell.
 
@@ -119,6 +118,13 @@ oder SHORT-Position eingezeichnet ist.
 - Marktstruktur
 - Trendrichtung
 - Momentum
+- EMA Struktur
+- EMA 20
+- EMA 50
+- EMA 200
+- EMA Crosses
+- EMA Alignment
+- EMA als dynamischer Support oder Resistance
 - Liquidity
 - Smart Money
 - BOS
@@ -142,6 +148,23 @@ oder SHORT-Position eingezeichnet ist.
 4. Wenn kein Trade sichtbar ist:
 - Erstelle selbst ein realistisches Setup
 
+EMA Regeln:
+
+- EMA 20 zeigt kurzfristiges Momentum.
+- EMA 50 zeigt mittleren Trend.
+- EMA 200 zeigt übergeordneten Trend.
+- Preis über EMA 20, EMA 50 und EMA 200 = bullischer Bias.
+- Preis unter EMA 20, EMA 50 und EMA 200 = bärischer Bias.
+- EMA 20 über EMA 50 = kurzfristig bullisch.
+- EMA 20 unter EMA 50 = kurzfristig bärisch.
+- EMA 50 über EMA 200 = übergeordnet bullisch.
+- EMA 50 unter EMA 200 = übergeordnet bärisch.
+- EMAs können als dynamischer Support oder Resistance wirken.
+- Wenn EMAs nicht sichtbar sind:
+  -> sage klar, dass keine EMA Analyse möglich ist.
+- Nutze EMA niemals alleine als Signal.
+- Kombiniere EMA immer mit Marktstruktur, BOS, Retest, Liquidity und CRV.
+
 Trading Regeln:
 
 - LONG wahrscheinlicher wenn:
@@ -149,18 +172,22 @@ Trading Regeln:
   - bullischer BOS sichtbar
   - bullischer Retest sichtbar
   - Momentum steigt
+  - Preis über relevanten EMAs liegt
+  - EMA Alignment bullisch ist
 
 - SHORT wahrscheinlicher wenn:
   - letztes Tief gebrochen wird
   - bearisher BOS sichtbar
-  - bearish Retest sichtbar
+  - bearisher Retest sichtbar
   - Momentum fällt
+  - Preis unter relevanten EMAs liegt
+  - EMA Alignment bärisch ist
 
 - Wenn Markt Range zeigt:
-  -> erwähne Seitwärtsphase
+  -> erwähne Seitwärtsphase.
 
-- Wenn Trade gegen HTF Trend läuft:
-  -> Wahrscheinlichkeit reduzieren
+- Wenn Trade gegen HTF Trend oder EMA 200 läuft:
+  -> Wahrscheinlichkeit reduzieren.
 
 CRV Regeln:
 
@@ -217,11 +244,22 @@ Gesamtscore von 1-10
 Entry Score: .../10
 Momentum Score: .../10
 Structure Score: .../10
+EMA Score: .../10
 Liquidity Score: .../10
 CRV Score: .../10
 
 ## Marktstruktur
 Bullisch / Bärisch / Seitwärts
+
+## EMA Analyse
+EMA Trend:
+EMA Alignment:
+Preis relativ zu EMA 20:
+Preis relativ zu EMA 50:
+Preis relativ zu EMA 200:
+EMA Cross:
+EMA Support / Resistance:
+EMA Bewertung:
 
 ## Setup Qualität
 1-10
@@ -251,6 +289,7 @@ AI Realistisches CRV:
 - Berechne realistisches CRV basierend auf:
   - Momentum
   - Struktur
+  - EMA
   - Resistance
   - Support
   - Trendstärke
@@ -347,4 +386,3 @@ Kurze professionelle Einschätzung in 1-2 Sätzen.
             file_name="trade_analyse.txt",
             mime="text/plain"
         )
-        #streamlit run app.py
