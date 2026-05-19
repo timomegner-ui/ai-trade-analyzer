@@ -22,7 +22,7 @@ st.set_page_config(
 st.title("📈 AI Trade Analyzer")
 st.write(
     "Lade ein Chart-Bild hoch. "
-    "Die AI analysiert Marktstruktur, Trend und mögliche LONG/SHORT Setups."
+    "Die AI analysiert Marktstruktur, Long/Short, CRV und Wahrscheinlichkeit."
 )
 
 # FILE UPLOAD
@@ -39,14 +39,7 @@ symbol = st.text_input(
 
 timeframe = st.selectbox(
     "Timeframe",
-    [
-        "1m",
-        "5m",
-        "15m",
-        "1h",
-        "4h",
-        "1D"
-    ]
+    ["1m", "5m", "15m", "1h", "4h", "1D"]
 )
 
 strategy = st.selectbox(
@@ -63,11 +56,7 @@ strategy = st.selectbox(
 
 risk = st.selectbox(
     "Risiko-Level",
-    [
-        "Konservativ",
-        "Normal",
-        "Aggressiv"
-    ]
+    ["Konservativ", "Normal", "Aggressiv"]
 )
 
 # IMAGE PREVIEW
@@ -85,7 +74,6 @@ if st.button("Trade analysieren"):
         st.warning("Bitte zuerst ein Chart hochladen.")
 
     else:
-
         # BILD KONVERTIEREN
         image_bytes = uploaded_file.getvalue()
 
@@ -97,103 +85,205 @@ if st.button("Trade analysieren"):
 
         # AI PROMPT
         prompt = f"""
-        Du bist ein professioneller Price-Action-
-        und Smart-Money-Trading-Analyst.
+Du bist ein professioneller Price-Action-, Smart-Money- und Risk-Reward-Trading-Analyst.
 
-        Analysiere das hochgeladene Chart-Bild visuell.
+Analysiere das hochgeladene Chart-Bild visuell.
 
-        Asset: {symbol}
-        Timeframe: {timeframe}
-        Trading Stil: {strategy}
-        Risiko-Level: {risk}
+Asset: {symbol}
+Timeframe: {timeframe}
+Trading Stil: {strategy}
+Risiko-Level: {risk}
 
-        Wichtige Regeln:
+Deine Hauptaufgaben:
 
-        - Analysiere Marktstruktur und Trendrichtung
-        - Erkenne:
-          - Higher Highs
-          - Lower Lows
-          - Break of Structure (BOS)
-          - Change of Character (CHOCH)
-          - Breakouts
-          - Retests
-          - Liquidity Sweeps
-          - Trendlinien
-          - Momentum
-          - Support & Resistance
-          - Kerzenstruktur
+1. Erkenne, ob im Chart bereits eine LONG- oder SHORT-Position eingezeichnet ist.
+   Typisch sichtbar durch grüne Take-Profit-Zone und rote Stop-Loss-Zone.
 
-        Trading Logik:
+2. Wenn eine Position eingezeichnet ist:
+   - Erkenne, ob es LONG oder SHORT ist.
+   - Analysiere den vorhandenen Trade-Plan.
+   - Bewerte Entry, Stop Loss und Take Profit.
+   - Prüfe, ob der Entry logisch an Support, Resistance, Retest, BOS oder CHOCH liegt.
+   - Prüfe, ob der Stop Loss logisch hinter einem Hoch/Tief oder einer Zone liegt.
+   - Prüfe, ob der Take Profit realistisch erreichbar ist.
+   - Schätze das eingezeichnete Trader-CRV.
+   - Berechne zusätzlich ein realistisches AI-CRV.
+   - Vergleiche Trader-CRV und realistisches AI-CRV.
+   - Sage klar, ob der Take Profit zu optimistisch, realistisch oder zu niedrig ist.
+   - Gib eine realistische Wahrscheinlichkeit als Bereich aus.
 
-        - Wenn das letzte Tief gebrochen wird:
-          -> bearishes Signal / möglicher SHORT
+3. Wenn keine Position eingezeichnet ist:
+   - Erstelle selbst eine mögliche LONG- oder SHORT-Idee.
+   - Berechne dafür ein realistisches AI-CRV.
+   - Gib Entry, Stop Loss und Take Profit als ungefähre Zonen an.
 
-        - Wenn das letzte Hoch gebrochen wird:
-          -> bullishes Signal / möglicher LONG
+CRV-Regeln:
 
-        - Wenn ein Retest sichtbar ist:
-          -> erwähne möglichen Entry
+- CRV bedeutet Chancen-Risiko-Verhältnis.
+- Formel:
+  CRV = möglicher Gewinn / mögliches Risiko.
+- Beispiel:
+  Risiko 20 Punkte, Gewinn 40 Punkte = CRV 1:2.
+- Wenn Entry, Stop Loss und Take Profit sichtbar sind:
+  -> schätze das Trader-CRV aus dem Bild.
+- Wenn kein eingezeichneter Trade sichtbar ist:
+  -> berechne ein AI-CRV für deine eigene Trade-Idee.
+- Wenn der eingezeichnete TP weit entfernt liegt, aber vorher starke Widerstände oder Supports liegen:
+  -> sage, dass das realistische CRV niedriger ist.
+- Wenn Momentum und Struktur stark sind:
+  -> darf das AI-CRV höher sein.
+- Gute CRV-Zonen:
+  -> unter 1:1 = schwach
+  -> 1:1 bis 1:1.5 = mittel
+  -> 1:2 oder besser = gut
+  -> 1:3 oder besser = sehr gut, aber nur wenn realistisch erreichbar
 
-        - Wenn Momentum stark ist:
-          -> erhöhe Confidence
+Trading Logik:
 
-        - Wenn Markt seitwärts läuft:
-          -> erwähne Range
+- Analysiere Marktstruktur und Trendrichtung.
+- Erkenne:
+  - Higher Highs
+  - Lower Lows
+  - Break of Structure / BOS
+  - Change of Character / CHOCH
+  - Breakouts
+  - Retests
+  - Liquidity Sweeps
+  - Trendlinien
+  - Momentum
+  - Support & Resistance
+  - Kerzenstruktur
 
-        - Nutze KEIN TRADE nur,
-          wenn das Bild wirklich unklar ist.
+- LONG ist wahrscheinlicher, wenn das letzte Hoch gebrochen wird.
+- SHORT ist wahrscheinlicher, wenn das letzte Tief gebrochen wird.
+- Wenn das letzte Tief gebrochen wird:
+  -> bearishes Signal / möglicher SHORT.
+- Wenn das letzte Hoch gebrochen wird:
+  -> bullishes Signal / möglicher LONG.
+- Wenn ein Retest sichtbar ist:
+  -> erwähne möglichen Entry.
+- Wenn Momentum stark ist:
+  -> erhöhe Confidence.
+- Wenn Markt seitwärts läuft:
+  -> erwähne Range.
+- Wenn der Trade gegen den übergeordneten Trend läuft:
+  -> senke die Wahrscheinlichkeit.
+- Nutze KEIN TRADE nur, wenn das Bild wirklich unklar ist.
 
-        Wichtige Hinweise:
+Wahrscheinlichkeits-Regeln:
 
-        - Keine Finanzberatung
-        - Keine Garantie
-        - Schreibe wie ein echter Trader
-        - Kurz, direkt und professionell
-        - Schreibe auf Deutsch
+- Gib niemals sichere Garantien.
+- Nutze realistische Bereiche:
+  45-55%, 50-60%, 55-65%, 60-70%, 65-75%.
+- 80% oder höher nur bei extrem klarer Struktur.
+- 99% niemals verwenden.
+- Wenn das Setup riskant ist, aber möglich:
+  -> sage z.B. 50-60%.
+- Wenn Setup gut ist:
+  -> sage z.B. 60-70%.
+- Wenn Setup sehr sauber ist:
+  -> sage z.B. 65-75%.
 
-        Gib die Antwort exakt so aus:
+Wichtige Hinweise:
 
-        ## Ergebnis
-        LONG / SHORT / KEIN TRADE
+- Keine Finanzberatung.
+- Keine Garantie.
+- Schreibe wie ein echter Trader.
+- Kurz, direkt und professionell.
+- Schreibe auf Deutsch.
+- Wenn Preiswerte nicht exakt lesbar sind, nutze ungefähre Zonen.
+- Erfinde keine exakten Preise, wenn sie nicht sichtbar sind.
 
-        ## Marktstruktur
-        Bullisch / Bärisch / Seitwärts
+Gib die Antwort exakt so aus:
 
-        ## Setup Qualität
-        1-10
+## Erkannte Position
+LONG / SHORT / Keine Position erkannt
 
-        ## Confidence
-        1-10
+## Ergebnis
+LONG / SHORT / KEIN TRADE
 
-        ## Wichtige Trigger
-        LONG wenn:
-        SHORT wenn:
+## Bewertung deines Trade-Plans
+Sehr gut / Gut / Mittel / Schwach
 
-        ## Chart Analyse
-        Trend:
-        Momentum:
-        Letztes Hoch:
-        Letztes Tief:
-        BOS:
-        CHOCH:
-        Liquidity:
-        Retest:
-        Support:
-        Resistance:
+## Wahrscheinlichkeit
+...
 
-        ## Trade Idee
-        Entry:
-        Stop Loss:
-        Take Profit 1:
-        Take Profit 2:
-        Ungültig wenn:
+## Warum diese Wahrscheinlichkeit?
+...
 
-        ## Risiko
-        Niedrig / Mittel / Hoch
+## Marktstruktur
+Bullisch / Bärisch / Seitwärts
 
-        ## Fazit
-        Kurze professionelle Trading-Zusammenfassung.
-        """
+## Setup Qualität
+1-10
+
+## Confidence
+1-10
+
+## CRV Analyse
+
+Dieser Abschnitt MUSS immer ausgefüllt werden.
+
+Trader CRV:
+- Schätze das sichtbare CRV des eingezeichneten Trades.
+- Falls kein Trade sichtbar ist: Nicht erkennbar.
+
+AI Realistisches CRV:
+- Berechne ein realistisches CRV basierend auf Momentum, Marktstruktur, Resistance, Support, Volatilität und Trendstärke.
+
+CRV Vergleich:
+- Sage klar, ob das Trader-CRV realistisch ist.
+- Sage klar, ob der TP zu weit entfernt ist.
+- Sage klar, ob eher ein kleinerer oder größerer Move realistisch ist.
+
+Bewertung:
+Schwach / Mittel / Gut / Sehr gut
+
+Erklärung:
+Kurze Erklärung warum.
+
+## Entry Bewertung
+...
+
+## Stop Loss Bewertung
+...
+
+## Take Profit Bewertung
+...
+
+## Wichtige Trigger
+LONG gültig wenn:
+SHORT gültig wenn:
+Setup ungültig wenn:
+
+## Chart Analyse
+Trend:
+Momentum:
+Letztes Hoch:
+Letztes Tief:
+BOS:
+CHOCH:
+Liquidity:
+Retest:
+Support:
+Resistance:
+
+## Trade Idee
+Entry:
+Stop Loss:
+Take Profit 1:
+Take Profit 2:
+Ungültig wenn:
+
+## Verbesserung
+...
+
+## Risiko
+Niedrig / Mittel / Hoch
+
+## Fazit
+Kurze klare Einschätzung in 1-2 Sätzen.
+"""
 
         # OPENAI REQUEST
         with st.spinner("Chart wird analysiert..."):
